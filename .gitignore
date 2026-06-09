@@ -1,0 +1,43 @@
+### IntelliJ IDEA ###
+.idea/
+*.iml
+*.iws
+*.ipr
+out/
+.shelf/
+
+### Eclipse ###
+.settings/
+.project
+.classpath
+.factorypath
+
+### NetBeans ###
+/nbproject/private/
+/build/
+/nbbuild/
+/dist/
+/nbdist/
+
+### Spring Boot / Java / Compilación ###
+target/
+build/
+.gradle/
+bin/
+*.class
+
+### Logs y Archivos Temporales ###
+*.log
+logs/
+tmp/
+.lucky/
+
+### Archivos de Configuración Local (Seguridad) ###
+# Descomenta las siguientes líneas si manejas credenciales locales en archivos de propiedades
+# application-local.properties
+# application-local.yml
+# .env
+
+### Sistema Operativo ###
+.DS_Store
+Thumbs.db
