@@ -9,10 +9,10 @@
         <relativePath/> <!-- lookup parent from repository -->
     </parent>
     <groupId>com.mtgr</groupId>
-    <artifactId>poll-reactive-backend</artifactId>
+    <artifactId>voting-reactive-backend</artifactId>
     <version>0.0.1-SNAPSHOT</version>
-    <name>poll-reactive-backend</name>
-    <description>poll-reactive-backend</description>
+    <name>voting-reactive-backend</name>
+    <description>voting-reactive-backend</description>
     <url/>
     <licenses>
         <license/>
