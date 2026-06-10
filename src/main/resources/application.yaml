@@ -1,3 +1,15 @@
 spring:
   application:
     name: poll-reactive-backend
+  flyway:
+    # Configuración JDBC Síncrona (Exclusiva para Flyway)
+    enabled: true
+    url: jdbc:postgresql://localhost:5432/my-db
+    user: postgres
+    password: changeme
+
+  # Configuración Reactiva (Para tus repositorios)
+  r2dbc:
+    url: r2dbc:postgresql://localhost:5432/my-db
+    username: postgres
+    password: changeme
