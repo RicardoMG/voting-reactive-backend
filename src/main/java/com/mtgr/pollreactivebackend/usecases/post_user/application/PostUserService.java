@@ -1,8 +1,11 @@
 package com.mtgr.pollreactivebackend.usecases.post_user.application;
 
 import com.mtgr.pollreactivebackend.domain.models.user.User;
+import com.mtgr.pollreactivebackend.domain.models.user.valueobjects.UserAlias;
 import com.mtgr.pollreactivebackend.domain.models.user.valueobjects.UserId;
 import com.mtgr.pollreactivebackend.domain.models.user.valueobjects.UserName;
+import com.mtgr.pollreactivebackend.domain.models.user.valueobjects.UserPassword;
+import com.mtgr.pollreactivebackend.domain.persistence.UserRepository;
 import com.mtgr.pollreactivebackend.usecases.post_user.rest.PostUserResponse;
 import lombok.Builder;
 import lombok.With;
@@ -11,6 +14,12 @@ import reactor.core.publisher.Mono;
 
 @Service
 public class PostUserService {
+
+    private final UserRepository repository;
+
+    public PostUserService(UserRepository repository) {
+        this.repository = repository;
+    }
 
     public Mono<PostUserResponse> upsertProfile(PostUserCommand command) {
         //validate data
@@ -26,17 +35,12 @@ public class PostUserService {
     private Mono<UpsertUserServiceProfileSeriviceAggregator> buildAggregator(PostUserCommand command) {
         System.out.println(command);
 
-        User userProfile = null;
-        try {
-            userProfile =
-                    User.builder()
-                            .userId(UserId.fromString(command.id()))
-                            .userName(UserName.of(command.name()))
-                            .build();
-        } catch (Exception e) {
-            System.out.println("## ERROR trying to build UserProfile");
-            System.out.println(e);
-        }
+        User userProfile = User.builder()
+                .userId(UserId.random())  // ← siempre el back
+                .userName(UserName.of(command.name()))
+                .userAlias(UserAlias.of(command.alias()))
+                .userPassword(UserPassword.of(command.password()))
+                .build();
 
         return Mono.just(UpsertUserServiceProfileSeriviceAggregator.builder()
                 .user(userProfile)
@@ -44,7 +48,8 @@ public class PostUserService {
     }
 
     private Mono<UpsertUserServiceProfileSeriviceAggregator> saveData(UpsertUserServiceProfileSeriviceAggregator aggregator) {
-        return Mono.just(aggregator);
+        return repository.save(aggregator.user)
+                .map(aggregator::withSavedUser);
     }
 
     private Mono<UpsertUserServiceProfileSeriviceAggregator> doStuff(UpsertUserServiceProfileSeriviceAggregator aggregator) {
@@ -52,28 +57,18 @@ public class PostUserService {
     }
 
     private Mono<PostUserResponse> buildResponse(UpsertUserServiceProfileSeriviceAggregator aggregator) {
-
-        Mono<PostUserResponse> processed = null;
-        try {
-            String formattedName = aggregator.user.getUserName().name().toUpperCase();
-
-            processed = Mono.just(
-                    new PostUserResponse(
-                            aggregator.user.getUserId().uuid().toString(),
-                            formattedName,
-                            aggregator.user.getUserPassword().password(),
-                            "PROCESSED"));
-        } catch (Exception e) {
-            System.out.println("## ERROR building response");
-            System.out.println(e);
-        }
-
-        return processed;
+        return Mono.just(
+                new PostUserResponse(
+                        aggregator.savedUser.getUserId().uuid().toString(),
+                        aggregator.savedUser.getUserName().name(),
+                        aggregator.savedUser.getUserAlias().alias(),
+                        aggregator.savedUser.getUserPassword().password()));
     }
 
     @Builder
     public record UpsertUserServiceProfileSeriviceAggregator(
-            @With User user
+            @With User user,
+            @With User savedUser
     ) {
     }
 }

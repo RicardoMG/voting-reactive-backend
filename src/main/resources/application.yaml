@@ -12,6 +12,12 @@ spring:
 
   # Configuración Reactiva (Para tus repositorios)
   r2dbc:
-    url: r2dbc:postgresql://localhost:5432/my-db # Cambia a 30432 si usaste el YAML
+    url: r2dbc:postgresql://localhost:5432/my-db?currentSchema=poll_reactive_backend # Cambia a 30432 si usaste el YAML
     username: postgres
     password: changeme
+
+logging:
+  level:
+    org.springframework.r2dbc: DEBUG
+    io.r2dbc.postgresql.QUERY: DEBUG
+    io.r2dbc.postgresql.PARAM: DEBUG

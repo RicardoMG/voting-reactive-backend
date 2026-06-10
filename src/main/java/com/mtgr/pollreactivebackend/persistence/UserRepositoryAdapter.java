@@ -7,12 +7,14 @@ import com.mtgr.pollreactivebackend.domain.models.user.valueobjects.UserName;
 import com.mtgr.pollreactivebackend.domain.models.user.valueobjects.UserPassword;
 import com.mtgr.pollreactivebackend.domain.persistence.ResourceNotFoundException;
 import com.mtgr.pollreactivebackend.domain.persistence.UserRepository;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
 import reactor.core.publisher.Mono;
 
 import java.util.List;
 import java.util.UUID;
 
+@Slf4j
 @Component
 public class UserRepositoryAdapter implements UserRepository {
 
@@ -22,14 +24,31 @@ public class UserRepositoryAdapter implements UserRepository {
         this.repository = repository;
     }
 
-
     @Override
     public Mono<User> save(User user) {
-        return Mono.just(user)                     // 1. Envuelves el objeto de dominio en un flujo reactivo
-                .map(this::fromDomainToEntity)            // 2. Mapeas el dominio a la entidad de infraestructura
-                .flatMap(repository::save)                // 3. Guardas de forma reactiva (devuelve Mono<UserProfileEntity>)
-                .map(this::fromEntityToDomain);           // 4. Mapeas de vuelta la entidad guardada al dominio
+        return Mono.just(user)
+                .map(this::fromDomainToEntity)  // isNew = true siempre
+                .flatMap(repository::save)
+                .map(this::fromEntityToDomain);
     }
+//    @Override
+//    public Mono<User> save(User user) {
+//        log.info("# save adapter");
+//        return repository.findById(user.getUserId().uuid())
+//                .flatMap(existing -> {
+//                    // Existe → UPDATE
+//                    UserEntity entityToUpdate = fromDomainToEntity(user);
+//                    entityToUpdate.setNew(false);  // ← fuerza UPDATE
+//                    return repository.save(entityToUpdate);
+//                })
+//                .switchIfEmpty(Mono.defer(() -> {
+//                    // No existe → INSERT
+//                    UserEntity entityToInsert = fromDomainToEntity(user);
+//                    entityToInsert.setNew(true);   // ← fuerza INSERT
+//                    return repository.save(entityToInsert);
+//                }))
+//                .map(this::fromEntityToDomain);
+//    }
 
     @Override
     public Mono<User> findById(UUID uuid) {
