@@ -12,6 +12,7 @@ import org.springframework.stereotype.Service;
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 
+import java.util.Comparator;
 import java.util.List;
 import java.util.Objects;
 
@@ -47,7 +48,7 @@ public class GetCostumesService {
                                         voted
                                 ))
                 )
-                .collectList()
+                .collectSortedList(Comparator.comparing(GetCostumesResponse::alias, String.CASE_INSENSITIVE_ORDER))
                 .doOnNext(list -> list.forEach(costume -> log.info(costume.toString())));
     }
 
