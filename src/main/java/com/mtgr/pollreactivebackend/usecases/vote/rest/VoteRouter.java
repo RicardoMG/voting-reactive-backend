@@ -1,4 +1,4 @@
-package com.mtgr.pollreactivebackend.usecases.post_user.rest;
+package com.mtgr.pollreactivebackend.usecases.vote.rest;
 
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -9,10 +9,10 @@ import static org.springframework.web.reactive.function.server.RequestPredicates
 import static org.springframework.web.reactive.function.server.RouterFunctions.route;
 
 @Configuration
-public class PostUserRouter {
+public class VoteRouter {
 
     @Bean
-    public RouterFunction<ServerResponse> upsertUserRoutes(PostUserHandler handler) {
-        return route(POST("/user"), handler::postUser);
+    public RouterFunction<ServerResponse> upsertUserRoutes(VoteHandler handler) {
+        return route(POST("/vote"), handler::postVote);
     }
 }

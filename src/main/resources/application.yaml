@@ -1,4 +1,10 @@
 spring:
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+#          issuer-uri: http://localhost:30180/realms/poll-app
+          jwk-set-uri: http://localhost:30180/realms/poll-app/protocol/openid-connect/certs
   application:
     name: poll-reactive-backend
   flyway:
@@ -16,8 +22,11 @@ spring:
     username: postgres
     password: changeme
 
+
 logging:
   level:
+    org.springframework.security: DEBUG
+    org.springframework.security.oauth2: TRACE
     org.springframework.r2dbc: DEBUG
     io.r2dbc.postgresql.QUERY: DEBUG
     io.r2dbc.postgresql.PARAM: DEBUG

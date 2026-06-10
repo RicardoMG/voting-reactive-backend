@@ -7,12 +7,16 @@ import com.mtgr.pollreactivebackend.domain.models.user.valueobjects.UserPassword
 import lombok.Builder;
 import lombok.Getter;
 
+import java.math.BigDecimal;
+
 @Builder
 @Getter
-public class User {
+public class Vote {
 
+    private UserId id;
     private UserId userId;
-    private UserName userName;
-    private UserAlias userAlias;
-    private UserPassword userPassword;
+    private UserId votedUserId;
+    private BigDecimal originalidad;
+    private BigDecimal dificultad;
+    private BigDecimal valoracionPersonal;
 }

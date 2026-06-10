@@ -1,6 +1,6 @@
 package com.mtgr.pollreactivebackend.persistence;
 
-import com.mtgr.pollreactivebackend.domain.models.user.User;
+import com.mtgr.pollreactivebackend.domain.models.user.Vote;
 import com.mtgr.pollreactivebackend.domain.models.user.valueobjects.UserAlias;
 import com.mtgr.pollreactivebackend.domain.models.user.valueobjects.UserId;
 import com.mtgr.pollreactivebackend.domain.models.user.valueobjects.UserName;
@@ -11,6 +11,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
 import reactor.core.publisher.Mono;
 
+import java.time.OffsetDateTime;
 import java.util.List;
 import java.util.UUID;
 
@@ -25,7 +26,7 @@ public class UserRepositoryAdapter implements UserRepository {
     }
 
     @Override
-    public Mono<User> save(User user) {
+    public Mono<Vote> save(Vote user) {
         return Mono.just(user)
                 .map(this::fromDomainToEntity)  // isNew = true siempre
                 .flatMap(repository::save)
@@ -51,7 +52,7 @@ public class UserRepositoryAdapter implements UserRepository {
 //    }
 
     @Override
-    public Mono<User> findById(UUID uuid) {
+    public Mono<Vote> findById(UUID uuid) {
         return repository.findById(uuid) // 1. Busca en la BD (devuelve Mono<UserProfileEntity>)
                 .map(this::fromEntityToDomain)          // 2. Si existe, transforma la entidad a dominio
                 .switchIfEmpty(Mono.error(() ->         // 3. Si no existe (flujo vacío), emite el error reactivo
@@ -61,25 +62,28 @@ public class UserRepositoryAdapter implements UserRepository {
 
 
     @Override
-    public List<User> findAll() {
+    public List<Vote> findAll() {
         return List.of();
     }
 
-    private User fromEntityToDomain(UserEntity entity) {
-        return User.builder()
+    private Vote fromEntityToDomain(VoteEntity entity) {
+        return Vote.builder()
                 .userId(UserId.of(entity.getId()))
-                .userName(UserName.of(entity.getName()))
-                .userAlias(UserAlias.of(entity.getAlias()))
-                .userPassword(UserPassword.of(entity.getPassword()))
+                .originalidad(entity.getOriginalidad())
+                .dificultad(entity.getDificultad())
+                .valoracionPersonal(entity.getValoracionPersonal())
                 .build();
     }
 
-    private UserEntity fromDomainToEntity(User user) {
-        return UserEntity.builder()
-                .id(user.getUserId().uuid())
-                .name(user.getUserName().name())
-                .alias(user.getUserAlias().alias())
-                .password(user.getUserPassword().password())
+    private VoteEntity fromDomainToEntity(Vote vote) {
+        return VoteEntity.builder()
+                .id(vote.getId().uuid())
+                .userId(vote.getUserId().uuid())
+                .votedUserID(vote.getVotedUserId().uuid())
+                .originalidad(vote.getOriginalidad())
+                .dificultad(vote.getDificultad())
+                .valoracionPersonal(vote.getValoracionPersonal())
+                .createdAt(OffsetDateTime.now())
                 .build();
     }
 }
