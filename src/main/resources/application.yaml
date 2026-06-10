@@ -4,12 +4,14 @@ spring:
   flyway:
     # Configuración JDBC Síncrona (Exclusiva para Flyway)
     enabled: true
+    driver-class-name: org.postgresql.Driver
+    schemas: poll_reactive_backend
     url: jdbc:postgresql://localhost:5432/my-db
     user: postgres
     password: changeme
 
   # Configuración Reactiva (Para tus repositorios)
   r2dbc:
-    url: r2dbc:postgresql://localhost:5432/my-db
+    url: r2dbc:postgresql://localhost:5432/my-db # Cambia a 30432 si usaste el YAML
     username: postgres
     password: changeme

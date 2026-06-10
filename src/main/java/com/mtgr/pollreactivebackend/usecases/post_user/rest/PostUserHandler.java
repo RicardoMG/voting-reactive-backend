@@ -19,14 +19,17 @@ public class PostUserHandler {
     // Maneja una petición POST leyendo el cuerpo de la solicitud
     public Mono<ServerResponse> postUser(ServerRequest request) {
 
+        return ServerResponse.ok()
+                .bodyValue("¡Hola desde el servicio funcional!");
+
         //TODO validate request here
-        return request.bodyToMono(PostUpserRequest.class)
-                .flatMap(this::validateRequest)
-                .flatMap(this::buildCommand)
-                .flatMap(postUserService::upsertProfile)
-                .flatMap(result -> ServerResponse.ok().bodyValue(result))
-                .onErrorResume(error -> ServerResponse.badRequest()
-                        .bodyValue("El cuerpo de la petición no cumple con el contrato requerido."));
+//        return request.bodyToMono(PostUpserRequest.class)
+//                .flatMap(this::validateRequest)
+//                .flatMap(this::buildCommand)
+//                .flatMap(postUserService::upsertProfile)
+//                .flatMap(result -> ServerResponse.ok().bodyValue(result))
+//                .onErrorResume(error -> ServerResponse.badRequest()
+//                        .bodyValue("El cuerpo de la petición no cumple con el contrato requerido."));
     }
 
     private Mono<PostUpserRequest> validateRequest(PostUpserRequest request) {
