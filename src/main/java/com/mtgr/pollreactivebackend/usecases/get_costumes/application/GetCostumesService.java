@@ -1,8 +1,9 @@
 package com.mtgr.pollreactivebackend.usecases.get_costumes.application;
 
 import com.mtgr.pollreactivebackend.domain.models.user.valueobjects.UserId;
-import com.mtgr.pollreactivebackend.domain.persistence.UserRepository;
-import com.mtgr.pollreactivebackend.usecases.get_costumes.rest.GetCostumesResponse;
+import com.mtgr.pollreactivebackend.infraestructure.keycloak.KeycloakClient;
+import com.mtgr.pollreactivebackend.usecases.get_costumes.domain.persistence.GetCostumesRepository;
+import com.mtgr.pollreactivebackend.usecases.get_costumes.infraestructure.rest.GetCostumesResponse;
 import lombok.extern.slf4j.Slf4j;
 import org.keycloak.OAuth2Constants;
 import org.keycloak.admin.client.Keycloak;
@@ -20,16 +21,19 @@ import java.util.Objects;
 @Slf4j
 public class GetCostumesService {
 
-    private final UserRepository repository;
+    private final GetCostumesRepository repository;
 
-    public GetCostumesService(UserRepository repository) {
+    private final KeycloakClient keycloakClient;
+
+    public GetCostumesService(GetCostumesRepository repository, KeycloakClient keycloakClient) {
         this.repository = repository;
+        this.keycloakClient = keycloakClient;
     }
 
     public Mono<List<GetCostumesResponse>> getCostumes(GetCostumesCommand command) {
         String userId = command.userId();
 
-        List<UserRepresentation> users = getUsers();
+        List<UserRepresentation> users = keycloakClient.getUsers();
 
         return Flux.fromIterable(users)
                 .filter(userRepresentation -> !Objects.equals(userRepresentation.getId(), userId))
@@ -53,22 +57,9 @@ public class GetCostumesService {
     }
 
     public Mono<Boolean> checkIfUserHasVoted(UserId userId, UserId votedUserId) {
+
         return repository.findLastVote(userId.uuid(), votedUserId.uuid())
                 .map(entity -> true)
                 .defaultIfEmpty(false);
-    }
-
-    public List<UserRepresentation> getUsers() {
-        Keycloak keycloak = KeycloakBuilder.builder()
-                .serverUrl("http://localhost:30180")
-                .realm("poll-app")
-                .clientId("poll-backend")
-                .grantType(OAuth2Constants.CLIENT_CREDENTIALS)
-                .clientSecret("TXcwGgWWFhpP2wvyq42mQ8SIphHLaPBW")
-                .build();
-
-        return keycloak.realm("poll-app")
-                .users()
-                .list();
     }
 }
