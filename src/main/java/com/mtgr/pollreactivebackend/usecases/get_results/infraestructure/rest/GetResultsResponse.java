@@ -11,7 +11,7 @@ public class GetResultsResponse {
 
     // Record principal que encapsula las dos listas
     public record Root(
-            List<Participant> participants,
+            List<Participant> costumes,//FIXME change costumes name to participants
             List<Result> results
     ) {}
 

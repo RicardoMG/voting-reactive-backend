@@ -28,7 +28,7 @@ public class GetResultsHandler {
 
         return getResultsService.getResults(command)
                 .doOnNext(root -> log.info("## results size: " + root.results().size()))
-                .doOnNext(root -> log.info("## costumes size: " + root.participants().size()))
+                .doOnNext(root -> log.info("## costumes size: " + root.costumes().size()))
                 .flatMap(resultRoot -> ServerResponse.ok().bodyValue(resultRoot))
                 .onErrorResume(error -> {
                     log.error("## ERROR al obtener resultados: ", error);
