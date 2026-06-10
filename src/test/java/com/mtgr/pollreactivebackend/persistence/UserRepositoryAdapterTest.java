@@ -21,7 +21,6 @@ import reactor.test.StepVerifier;
 import static org.assertj.core.api.Assertions.assertThat;
 
 @Testcontainers
-//@SpringBootTest
 @SpringBootTest(classes = PollReactiveBackendApplication.class)
 class UserRepositoryAdapterTest {
 
