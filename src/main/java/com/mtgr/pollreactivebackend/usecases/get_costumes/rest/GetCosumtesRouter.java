@@ -13,6 +13,6 @@ public class GetCosumtesRouter {
 
     @Bean
     public RouterFunction<ServerResponse> getCostumesRoutes(GetCostumesHandler handler) {
-        return route(GET("/costumes"), handler::postUser);
+        return route(GET("/costumes"), handler::getCostumes);
     }
 }

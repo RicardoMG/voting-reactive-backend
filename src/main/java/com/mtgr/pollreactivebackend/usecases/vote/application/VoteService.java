@@ -1,6 +1,6 @@
 package com.mtgr.pollreactivebackend.usecases.vote.application;
 
-import com.mtgr.pollreactivebackend.domain.models.user.Vote;
+import com.mtgr.pollreactivebackend.domain.models.vote.Vote;
 import com.mtgr.pollreactivebackend.domain.models.user.valueobjects.UserId;
 import com.mtgr.pollreactivebackend.domain.persistence.UserRepository;
 import com.mtgr.pollreactivebackend.usecases.vote.rest.VoteResponse;

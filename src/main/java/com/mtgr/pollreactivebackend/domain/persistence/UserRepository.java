@@ -1,6 +1,6 @@
 package com.mtgr.pollreactivebackend.domain.persistence;
 
-import com.mtgr.pollreactivebackend.domain.models.user.Vote;
+import com.mtgr.pollreactivebackend.domain.models.vote.Vote;
 import reactor.core.publisher.Mono;
 
 import java.util.List;
@@ -13,4 +13,6 @@ public interface UserRepository {
     public Mono<Vote> findById(UUID uuid);
 
     public List<Vote> findAll();
+
+    Mono<Vote> findLastVote(UUID userId, UUID votedUserId);
 }

@@ -1,17 +1,14 @@
 package com.mtgr.pollreactivebackend.persistence;
 
-import com.mtgr.pollreactivebackend.domain.models.user.Vote;
-import com.mtgr.pollreactivebackend.domain.models.user.valueobjects.UserAlias;
 import com.mtgr.pollreactivebackend.domain.models.user.valueobjects.UserId;
-import com.mtgr.pollreactivebackend.domain.models.user.valueobjects.UserName;
-import com.mtgr.pollreactivebackend.domain.models.user.valueobjects.UserPassword;
+import com.mtgr.pollreactivebackend.domain.models.vote.Vote;
 import com.mtgr.pollreactivebackend.domain.persistence.ResourceNotFoundException;
 import com.mtgr.pollreactivebackend.domain.persistence.UserRepository;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
 import reactor.core.publisher.Mono;
 
-import java.time.OffsetDateTime;
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.UUID;
 
@@ -31,6 +28,15 @@ public class UserRepositoryAdapter implements UserRepository {
                 .map(this::fromDomainToEntity)  // isNew = true siempre
                 .flatMap(repository::save)
                 .map(this::fromEntityToDomain);
+    }
+
+    public Mono<Vote> findLastVote(UUID userId, UUID votedUserId) {
+        return repository.findLastByUserIdAndVotedUserId(userId, votedUserId)
+                .map(this::fromEntityToDomain)
+//                .switchIfEmpty(Mono.error(() ->
+//                        new ResourceNotFoundException("Vote not found for userId: " + userId + " and votedUserId: " + votedUserId)
+//                ))
+                ;
     }
 //    @Override
 //    public Mono<User> save(User user) {
@@ -83,7 +89,7 @@ public class UserRepositoryAdapter implements UserRepository {
                 .originalidad(vote.getOriginalidad())
                 .dificultad(vote.getDificultad())
                 .valoracionPersonal(vote.getValoracionPersonal())
-                .createdAt(OffsetDateTime.now())
+                .createdAt(LocalDateTime.now())
                 .build();
     }
 }

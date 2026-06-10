@@ -28,10 +28,10 @@ public class VoteHandler {
         return ReactiveSecurityContextHolder.getContext()
                 .map(ctx -> (JwtAuthenticationToken) ctx.getAuthentication())
 
-                .doOnNext(auth -> log.info("## voterId: {}", auth.getToken().getSubject()))
-                .doOnError(err -> log.error("## Error obteniendo principal: ", err))
-                .switchIfEmpty(Mono.fromRunnable(() -> log.warn("## principal está vacío")))
-                .cast(JwtAuthenticationToken.class)
+//                .doOnNext(auth -> log.info("## voterId: {}", auth.getToken().getSubject()))
+//                .doOnError(err -> log.error("## Error obteniendo principal: ", err))
+//                .switchIfEmpty(Mono.fromRunnable(() -> log.warn("## principal está vacío")))
+//                .cast(JwtAuthenticationToken.class)
 
                 .doOnNext(auth -> log.info("## voterId: {}", auth.getToken().getSubject()))
                 .flatMap(auth -> {

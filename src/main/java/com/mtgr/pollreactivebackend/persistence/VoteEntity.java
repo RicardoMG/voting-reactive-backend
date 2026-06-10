@@ -1,14 +1,13 @@
 package com.mtgr.pollreactivebackend.persistence;
 
 import lombok.*;
-import org.springframework.data.annotation.CreatedDate;
 import org.springframework.data.annotation.Id;
 import org.springframework.data.annotation.Transient;
 import org.springframework.data.domain.Persistable;
 import org.springframework.data.relational.core.mapping.Table;
 
 import java.math.BigDecimal;
-import java.time.OffsetDateTime;
+import java.time.LocalDateTime;
 import java.util.UUID;
 
 @Table(name = "votes", schema = "poll_reactive_backend")
@@ -26,15 +25,19 @@ public class VoteEntity implements Persistable<UUID> {
     private BigDecimal originalidad;
     private BigDecimal dificultad;
     private BigDecimal valoracionPersonal;
-    private OffsetDateTime createdAt;
+    private LocalDateTime createdAt;
 
     @Transient
     @Builder.Default
     private boolean isNew = true;  // ← siempre INSERT al construir
 
     @Override
-    public UUID getId() { return id; }
+    public UUID getId() {
+        return id;
+    }
 
     @Override
-    public boolean isNew() { return isNew; }
+    public boolean isNew() {
+        return isNew;
+    }
 }
