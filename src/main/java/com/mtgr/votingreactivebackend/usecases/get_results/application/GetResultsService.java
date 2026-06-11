@@ -2,7 +2,6 @@ package com.mtgr.votingreactivebackend.usecases.get_results.application;
 
 import com.mtgr.votingreactivebackend.domain.models.user.valueobjects.UserId;
 import com.mtgr.votingreactivebackend.infraestructure.keycloak.KeycloakClient;
-import com.mtgr.votingreactivebackend.usecases.get_costumes.domain.persistence.GetCostumesRepository;
 import com.mtgr.votingreactivebackend.usecases.get_results.domain.persistence.GetResultsRepository;
 import com.mtgr.votingreactivebackend.usecases.get_results.infraestructure.persistence.CategoryAveragesProjection;
 import com.mtgr.votingreactivebackend.usecases.get_results.infraestructure.rest.GetResultsResponse;
@@ -25,7 +24,6 @@ import java.util.Optional;
 public class GetResultsService {
 
     private final GetResultsRepository repository;
-
     private final KeycloakClient keycloakClient;
 
     public GetResultsService(GetResultsRepository repository, KeycloakClient keycloakClient) {
@@ -34,16 +32,12 @@ public class GetResultsService {
     }
 
     public Mono<GetResultsResponse.Root> getResults(GetResultsCommand command) {
-        return buildAggregator(command)
+        return Mono.just(GetResultsServiceAggregator.builder().build())
                 .flatMap(this::fetchData)
                 .flatMap(this::fetchKcUsers)
                 .flatMap(this::getParticipants)
                 .flatMap(this::calculateResults)
                 .flatMap(this::buildResponse);
-    }
-
-    private Mono<GetResultsServiceAggregator> buildAggregator(GetResultsCommand command) {
-        return Mono.just(GetResultsServiceAggregator.builder().build());
     }
 
     private Mono<GetResultsServiceAggregator> fetchData(GetResultsServiceAggregator agg) {
@@ -53,9 +47,9 @@ public class GetResultsService {
     }
 
     private Mono<GetResultsServiceAggregator> fetchKcUsers(GetResultsServiceAggregator agg) {
-        return Mono.fromCallable(() -> keycloakClient.getUsers())
+        return Mono.fromCallable(keycloakClient::getUsers)
                 .subscribeOn(Schedulers.boundedElastic())
-                .map(users -> agg.withKcUsers(users));
+                .map(agg::withKcUsers);
     }
 
     private Mono<GetResultsServiceAggregator> getParticipants(GetResultsServiceAggregator agg) {
@@ -64,29 +58,12 @@ public class GetResultsService {
         }
 
         return Flux.fromIterable(agg.kcUsers())
-                .flatMap(userRepresentation -> {
-                    UserId userId = UserId.fromString(userRepresentation.getId());
-
-                    return checkIfUserHasVoted(userId)
-                            .map(voted -> {
-                                String alias = "";
-                                if (userRepresentation.getAttributes() != null
-                                        && userRepresentation.getAttributes().get("Alias") != null
-                                        && !userRepresentation.getAttributes().get("Alias").isEmpty()) {
-                                    alias = userRepresentation.getAttributes().get("Alias").getFirst();
-                                }
-
-                                log.debug("## user username: {} alias: {} voted: {}",
-                                        userRepresentation.getUsername(), alias, voted);
-
-                                return new GetResultsResponse.Participant(
-                                        userRepresentation.getId(),
-                                        alias,
-                                        userRepresentation.getUsername(),
-                                        voted
-                                );
-                            });
-                })
+                .flatMap(user -> checkIfUserHasVoted(UserId.fromString(user.getId()))
+                        .map(voted -> {
+                            String alias = extractAlias(user);
+                            log.debug("## user username: {} alias: {} voted: {}", user.getUsername(), alias, voted);
+                            return new GetResultsResponse.Participant(user.getId(), alias, user.getUsername(), voted);
+                        }))
                 .collectList()
                 .map(agg::withParticipants);
     }
@@ -97,67 +74,59 @@ public class GetResultsService {
         }
 
         return Flux.fromIterable(agg.averages())
-                .map(projection -> {
-                    // 1. Tratamiento seguro de BigDecimals
-                    BigDecimal mediaOrig = projection.mediaOriginalidad() != null ? projection.mediaOriginalidad() : BigDecimal.ZERO;
-                    BigDecimal mediaDific = projection.mediaDificultad() != null ? projection.mediaDificultad() : BigDecimal.ZERO;
-                    BigDecimal mediaVal = projection.mediaValoracionPersonal() != null ? projection.mediaValoracionPersonal() : BigDecimal.ZERO;
-
-                    // 2. Cálculo de la puntuación total
-                    BigDecimal totalScore = mediaOrig.add(mediaDific).add(mediaVal)
-                            .divide(BigDecimal.valueOf(3), 2, RoundingMode.HALF_UP);
-
-                    String votedUserIdStr = projection.votedUserId().toString();
-
-                    // 3. Buscamos el usuario correspondiente en la lista de Keycloak (en memoria)
-                    Optional<UserRepresentation> matchedUser = agg.kcUsers().stream()
-                            .filter(u -> u.getId().equals(votedUserIdStr))
-                            .findFirst();
-
-                    // 4. Extracción de Username con fallback
-                    String username = matchedUser
-                            .map(UserRepresentation::getUsername)
-                            .orElse(votedUserIdStr);
-
-                    // 5. Control de desbordamiento de String para el fallback del alias
-                    String defaultAlias = "Disfraz de " + (votedUserIdStr.length() > 5 ? votedUserIdStr.substring(0, 5) : votedUserIdStr);
-
-                    // 6. Extracción de Alias con doble validación (null/empty/blank)
-                    String alias = matchedUser
-                            .map(u -> (u.getAttributes() != null && u.getAttributes().get("Alias") != null && !u.getAttributes().get("Alias").isEmpty())
-                                    ? u.getAttributes().get("Alias").getFirst()
-                                    : defaultAlias)
-                            .orElse(defaultAlias);
-
-                    if (alias.isBlank()) {
-                        alias = defaultAlias;
-                    }
-
-                    // Envolvemos el resultado en el objeto de respuesta
-                    return new GetResultsResponse.Result(
-                            votedUserIdStr,
-                            alias,
-                            username,
-                            mediaOrig,
-                            mediaDific,
-                            mediaVal,
-                            totalScore
-                    );
-                })
-                .collectList() // Transforma el Flux<Result> en un Mono<List<Result>>
-                .map(agg::withResults); // Mapea la lista final dentro del agregador
+                .map(projection -> toResult(projection, agg.kcUsers()))
+                .collectList()
+                .map(agg::withResults);
     }
 
+    private GetResultsResponse.Result toResult(CategoryAveragesProjection projection, List<UserRepresentation> kcUsers) {
+        BigDecimal mediaOrig = orZero(projection.mediaOriginalidad());
+        BigDecimal mediaDific = orZero(projection.mediaDificultad());
+        BigDecimal mediaVal = orZero(projection.mediaValoracionPersonal());
+
+        BigDecimal totalScore = mediaOrig.add(mediaDific).add(mediaVal)
+                .divide(BigDecimal.valueOf(3), 2, RoundingMode.HALF_UP);
+
+        String votedUserIdStr = projection.votedUserId().toString();
+
+        Optional<UserRepresentation> matchedUser = kcUsers.stream()
+                .filter(u -> u.getId().equals(votedUserIdStr))
+                .findFirst();
+
+        String username = matchedUser.map(UserRepresentation::getUsername).orElse(null);
+        String alias = matchedUser.map(this::extractAlias).orElse(null);
+
+        return new GetResultsResponse.Result(
+                votedUserIdStr, alias, username,
+                mediaOrig, mediaDific, mediaVal, totalScore
+        );
+    }
 
     private Mono<GetResultsResponse.Root> buildResponse(GetResultsServiceAggregator agg) {
         return Mono.just(new GetResultsResponse.Root(agg.participants(), agg.results()));
     }
 
     public Mono<Boolean> checkIfUserHasVoted(UserId userId) {
-
         return repository.userIdVoted(userId.uuid())
                 .defaultIfEmpty(false);
     }
+
+    // ── Helpers ──────────────────────────────────────────────────────────────
+
+    /**
+     * Extracts alias from a Keycloak user, falling back to empty string.
+     */
+    private String extractAlias(UserRepresentation user) {
+        if (user.getAttributes() == null) return "";
+        List<String> aliases = user.getAttributes().get("Alias");
+        return (aliases != null && !aliases.isEmpty()) ? aliases.getFirst() : "";
+    }
+
+    private BigDecimal orZero(BigDecimal value) {
+        return value != null ? value : BigDecimal.ZERO;
+    }
+
+    // ── Aggregator ───────────────────────────────────────────────────────────
 
     @Builder
     public record GetResultsServiceAggregator(
@@ -168,4 +137,3 @@ public class GetResultsService {
     ) {
     }
 }
-
