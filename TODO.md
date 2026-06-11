@@ -1,4 +1,6 @@
 # Tareas Pendientes - Backend
 
 - [x] Ordenar la lista result en get_costumes
-- [ ] Terminar el caso de uso get_results
+- [x] Clean usecase get_results
+- [ ] Implement tests
+- [ ] KC Client from config
