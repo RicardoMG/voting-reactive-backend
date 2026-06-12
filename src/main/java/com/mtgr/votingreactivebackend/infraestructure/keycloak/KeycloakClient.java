@@ -14,13 +14,13 @@ public class KeycloakClient {
     public List<UserRepresentation> getUsers() {
         Keycloak keycloak = KeycloakBuilder.builder()
                 .serverUrl("http://localhost:30180")
-                .realm("poll-app")
-                .clientId("poll-backend")
+                .realm("voting-app")
+                .clientId("voting-backend")
                 .grantType(OAuth2Constants.CLIENT_CREDENTIALS)
-                .clientSecret("TXcwGgWWFhpP2wvyq42mQ8SIphHLaPBW")
+                .clientSecret("Gyv6p7NWRrOWzRib1AGi31uLv4uRAV0c")
                 .build();
 
-        return keycloak.realm("poll-app")
+        return keycloak.realm("voting-app")
                 .users()
                 .list();
     }

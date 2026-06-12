@@ -42,8 +42,8 @@ public class GetCostumesService {
                                 .map(voted -> new GetCostumesResponse(
                                         userRepresentation.getId(),
                                         userRepresentation.getAttributes() != null
-                                                && userRepresentation.getAttributes().get("Alias") != null
-                                                ? userRepresentation.getAttributes().get("Alias").getFirst()
+                                                && userRepresentation.getAttributes().get("alias") != null
+                                                ? userRepresentation.getAttributes().get("alias").getFirst()
                                                 : "",
                                         userRepresentation.getUsername(),
                                         voted

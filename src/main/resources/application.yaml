@@ -3,8 +3,8 @@ spring:
     oauth2:
       resourceserver:
         jwt:
-#          issuer-uri: http://localhost:30180/realms/poll-app
-          jwk-set-uri: http://localhost:30180/realms/poll-app/protocol/openid-connect/certs
+#          issuer-uri: http://localhost:30180/realms/voting-app
+          jwk-set-uri: http://localhost:30180/realms/voting-app/protocol/openid-connect/certs
   application:
     name: poll-reactive-backend
   flyway:

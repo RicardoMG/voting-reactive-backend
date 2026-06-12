@@ -71,7 +71,7 @@
 //        Vote profileToSave = Vote.builder()
 //                .userId(UserId.random())
 //                .userName(UserName.of("John Doe"))
-//                .userAlias(UserAlias.of("Alias"))
+//                .userAlias(UserAlias.of("alias"))
 //                .userPassword(UserPassword.of("Password"))
 //                .build();
 //

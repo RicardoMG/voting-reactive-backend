@@ -118,7 +118,7 @@ public class GetResultsService {
      */
     private String extractAlias(UserRepresentation user) {
         if (user.getAttributes() == null) return "";
-        List<String> aliases = user.getAttributes().get("Alias");
+        List<String> aliases = user.getAttributes().get("alias");
         return (aliases != null && !aliases.isEmpty()) ? aliases.getFirst() : "";
     }
 
